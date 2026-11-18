@@ -1,0 +1,231 @@
+{
+  "trained_at": "2026-11-15T08:23:25+00:00",
+  "best_model": "Voting (LR + RF)",
+  "classes": [
+    "None",
+    "Insomnia",
+    "Sleep Apnea"
+  ],
+  "dataset": {
+    "rows": 374,
+    "unique_rows": 75,
+    "train_rows": 299,
+    "test_rows": 75,
+    "class_counts": {
+      "None": 219,
+      "Sleep Apnea": 78,
+      "Insomnia": 77
+    }
+  },
+  "comparison": [
+    {
+      "model": "Logistic Regression",
+      "cv_accuracy": 0.8665,
+      "cv_accuracy_std": 0.0323,
+      "cv_f1_macro": 0.81,
+      "test_accuracy": 0.8933,
+      "test_f1_macro": 0.8736,
+      "sanity_passed": 6,
+      "sanity_total": 6
+    },
+    {
+      "model": "KNN",
+      "cv_accuracy": 0.8726,
+      "cv_accuracy_std": 0.035,
+      "cv_f1_macro": 0.8287,
+      "test_accuracy": 0.9067,
+      "test_f1_macro": 0.894,
+      "sanity_passed": 4,
+      "sanity_total": 6
+    },
+    {
+      "model": "Decision Tree",
+      "cv_accuracy": 0.883,
+      "cv_accuracy_std": 0.0278,
+      "cv_f1_macro": 0.8468,
+      "test_accuracy": 0.9467,
+      "test_f1_macro": 0.9343,
+      "sanity_passed": 4,
+      "sanity_total": 6
+    },
+    {
+      "model": "Random Forest",
+      "cv_accuracy": 0.8797,
+      "cv_accuracy_std": 0.0322,
+      "cv_f1_macro": 0.8439,
+      "test_accuracy": 0.9333,
+      "test_f1_macro": 0.9108,
+      "sanity_passed": 4,
+      "sanity_total": 6
+    },
+    {
+      "model": "SVM",
+      "cv_accuracy": 0.876,
+      "cv_accuracy_std": 0.0348,
+      "cv_f1_macro": 0.8334,
+      "test_accuracy": 0.8933,
+      "test_f1_macro": 0.8736,
+      "sanity_passed": 5,
+      "sanity_total": 6
+    },
+    {
+      "model": "Gradient Boosting",
+      "cv_accuracy": 0.8827,
+      "cv_accuracy_std": 0.0322,
+      "cv_f1_macro": 0.8443,
+      "test_accuracy": 0.9333,
+      "test_f1_macro": 0.9108,
+      "sanity_passed": 4,
+      "sanity_total": 6
+    },
+    {
+      "model": "Voting (LR + RF)",
+      "cv_accuracy": 0.8795,
+      "cv_accuracy_std": 0.029,
+      "cv_f1_macro": 0.8363,
+      "test_accuracy": 0.9067,
+      "test_f1_macro": 0.8839,
+      "sanity_passed": 6,
+      "sanity_total": 6
+    }
+  ],
+  "smote": {
+    "without_smote": 0.8363,
+    "with_smote": 0.8107,
+    "used": false
+  },
+  "tuning": {
+    "model": "Voting (LR + RF)",
+    "best_params": {
+      "lr__C": 0.3,
+      "rf__min_samples_leaf": 1
+    },
+    "cv_f1_before": 0.8363,
+    "cv_f1_after": 0.8424,
+    "test_accuracy_before": 0.9067,
+    "test_accuracy_after": 0.9067,
+    "accepted": true
+  },
+  "test": {
+    "accuracy": 0.9067,
+    "f1_macro": 0.8839,
+    "confusion_matrix": [
+      [
+        41,
+        0,
+        3
+      ],
+      [
+        1,
+        15,
+        0
+      ],
+      [
+        1,
+        2,
+        12
+      ]
+    ],
+    "report": {
+      "None": {
+        "precision": 0.9535,
+        "recall": 0.9318,
+        "f1-score": 0.9425,
+        "support": 44.0
+      },
+      "Insomnia": {
+        "precision": 0.8824,
+        "recall": 0.9375,
+        "f1-score": 0.9091,
+        "support": 16.0
+      },
+      "Sleep Apnea": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1-score": 0.8,
+        "support": 15.0
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "BMI Category",
+      "importance": 0.1148
+    },
+    {
+      "feature": "Systolic BP",
+      "importance": 0.0094
+    },
+    {
+      "feature": "Heart Rate",
+      "importance": 0.0078
+    },
+    {
+      "feature": "Diastolic BP",
+      "importance": 0.007
+    },
+    {
+      "feature": "Sleep Duration",
+      "importance": 0.0064
+    },
+    {
+      "feature": "Physical Activity Level",
+      "importance": 0.0
+    },
+    {
+      "feature": "Stress Level",
+      "importance": 0.0
+    },
+    {
+      "feature": "Gender",
+      "importance": -0.0008
+    },
+    {
+      "feature": "Daily Steps",
+      "importance": -0.0078
+    },
+    {
+      "feature": "Quality of Sleep",
+      "importance": -0.0128
+    }
+  ],
+  "sanity_checks": [
+    {
+      "name": "Healthy: 8h good sleep, low stress, active",
+      "expected": "None",
+      "predicted": "None",
+      "passed": true
+    },
+    {
+      "name": "Healthy: 7.5h sleep, low activity",
+      "expected": "None",
+      "predicted": "None",
+      "passed": true
+    },
+    {
+      "name": "Insomnia: short poor sleep, high stress",
+      "expected": "Insomnia",
+      "predicted": "Insomnia",
+      "passed": true
+    },
+    {
+      "name": "Sleep apnea: obese, high BP, older",
+      "expected": "Sleep Apnea",
+      "predicted": "Sleep Apnea",
+      "passed": true
+    },
+    {
+      "name": "Overweight but good sleep habits: not insomnia",
+      "expected": "not Insomnia",
+      "predicted": "None",
+      "passed": true
+    },
+    {
+      "name": "Obese, high BP, 8h sleep: not insomnia",
+      "expected": "not Insomnia",
+      "predicted": "Sleep Apnea",
+      "passed": true
+    }
+  ],
+  "training_seconds": 14.6
+}

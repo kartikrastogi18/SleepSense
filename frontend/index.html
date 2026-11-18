@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SleepSense</title>
+  <meta name="description" content="Explainable machine-learning sleep disorder prediction">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%238b7cf6' d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    try { const t = localStorage.getItem("sleepsense.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#check">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span>Sleep<b>Sense</b></span>
+    </a>
+    <nav class="tabs" id="tabs">
+      <a href="#check" data-page="check" data-i18n>Check Sleep</a>
+      <a href="#screening" data-page="screening" data-i18n>Doctor Screening</a>
+      <a href="#planner" data-page="planner" data-i18n>Bedtime Planner</a>
+      <a href="#whatif" data-page="whatif" data-i18n>What-If</a>
+      <a href="#diary" data-page="diary" data-i18n>Diary</a>
+      <a href="#insights" data-page="insights" data-i18n>Data Insights</a>
+      <a href="#model" data-page="model" data-i18n>Model</a>
+      <a href="#batch" data-page="batch" data-i18n>Batch</a>
+    </nav>
+    <button class="lang-btn" id="langToggle" title="Change language / भाषा बदलें" aria-label="Change language">
+      <span lang="hi">हिंदी</span>
+    </button>
+    <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme" data-i18n-attr="title,aria-label">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- ================= CHECK SLEEP ================= -->
+    <section class="page" id="page-check">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Check your sleep health</h1>
+          <p class="muted" data-i18n>Enter your daily lifestyle details. The ML model predicts whether you show signs of
+            <b>Insomnia</b> or <b>Sleep Apnea</b> and explains why.</p>
+        </div>
+        <div class="samples">
+          <span class="muted small" data-i18n>Try a sample:</span>
+          <button class="chip" data-sample="healthy" data-i18n>Healthy</button>
+          <button class="chip" data-sample="insomnia" data-i18n>Insomnia</button>
+          <button class="chip" data-sample="apnea" data-i18n>Sleep Apnea</button>
+        </div>
+      </div>
+
+      <div class="grid-check">
+        <form id="checkForm" class="card form" novalidate>
+          <fieldset>
+            <legend><span class="step">1</span><span data-i18n>About you</span></legend>
+            <div class="row3">
+              <label><span data-i18n>Gender</span>
+                <select name="gender" required>
+                  <option value="Male" data-i18n>Male</option><option value="Female" data-i18n>Female</option>
+                </select>
+              </label>
+              <label><span data-i18n>Age</span>
+                <input name="age" type="number" min="18" max="100" value="30" required>
+              </label>
+            </div>
+            <div class="field-meta" data-meta-for="age"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="step">2</span><span data-i18n>Sleep</span></legend>
+            <div class="field">
+              <label class="slider"><span data-i18n>Sleep duration</span> <output data-for="sleep_duration" data-unit=" hrs"></output>
+                <input name="sleep_duration" type="range" min="3" max="12" step="0.1" value="7">
+              </label>
+              <div class="field-meta" data-meta-for="sleep_duration"></div>
+            </div>
+            <div class="field">
+              <label class="slider"><span data-i18n>Sleep quality</span> <output data-for="sleep_quality" data-unit=" / 10"></output>
+                <input name="sleep_quality" type="range" min="1" max="10" step="1" value="7">
+              </label>
+              <div class="field-meta" data-meta-for="sleep_quality"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="step">3</span><span data-i18n>Lifestyle</span></legend>
+            <div class="field">
+              <label class="slider"><span data-i18n>Stress level</span> <output data-for="stress" data-unit=" / 10"></output>
+                <input name="stress" type="range" min="1" max="10" step="1" value="5">
+              </label>
+              <div class="field-meta" data-meta-for="stress"></div>
+            </div>
+            <div class="field">
+              <label class="slider"><span data-i18n>Physical activity</span> <output data-for="activity" data-unit=" min/day"></output>
+                <input name="activity" type="range" min="0" max="150" step="5" value="45">
+              </label>
+              <div class="field-meta" data-meta-for="activity"></div>
+            </div>
+            <div class="field">
+              <label class="slider"><span data-i18n>Daily steps</span> <output data-for="daily_steps" data-unit=" steps"></output>
+                <input name="daily_steps" type="range" min="0" max="20000" step="250" value="6000">
+              </label>
+              <div class="field-meta" data-meta-for="daily_steps"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="step">4</span><span data-i18n>Health</span></legend>
+            <div class="row3 health-row">
+              <div>
+                <label><span data-i18n>BMI category</span>
+                  <select name="bmi">
+                    <option value="Normal" data-i18n>Normal</option><option value="Overweight" data-i18n>Overweight</option><option value="Obese" data-i18n>Obese</option>
+                  </select>
+                </label>
+                <div class="field-meta"><button type="button" class="help-link" id="bmiToggle">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8v.2"/></svg><span data-i18n>Calculate it</span></button></div>
+              </div>
+              <div>
+                <label><span data-i18n>Resting heart rate</span>
+                  <span class="unit-input"><input name="heart_rate" type="number" min="30" max="200" value="70" required><span>bpm</span></span>
+                </label>
+                <div class="field-meta" data-meta-for="heart_rate"></div>
+              </div>
+              <div>
+                <label><span data-i18n>Blood pressure</span>
+                  <span class="bp">
+                    <input name="systolic" type="number" min="70" max="220" value="120" aria-label="Systolic (top number)" data-i18n-attr="aria-label" required>
+                    <span>/</span>
+                    <input name="diastolic" type="number" min="40" max="140" value="80" aria-label="Diastolic (bottom number)" data-i18n-attr="aria-label" required>
+                  </span>
+                </label>
+                <div class="field-meta" data-meta-for="bp"></div>
+              </div>
+            </div>
+            <div class="bmi-calc" id="bmiCalc" hidden>
+              <div class="row3">
+                <label><span data-i18n>Height (cm)</span> <input id="bmiHeight" type="number" min="100" max="230" placeholder="170"></label>
+                <label><span data-i18n>Weight (kg)</span> <input id="bmiWeight" type="number" min="25" max="250" placeholder="65"></label>
+                <button type="button" class="btn ghost" id="bmiCalcBtn" data-i18n>Calculate</button>
+              </div>
+              <p class="small muted" id="bmiResult"></p>
+            </div>
+          </fieldset>
+
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="btn primary big" type="submit" id="predictBtn">
+            <span data-i18n>Analyse my sleep</span>
+          </button>
+          <p class="small muted center" data-i18n>Not sure about a value? Use the <b>?</b> helpers under each field.</p>
+        </form>
+
+        <div id="resultPanel" class="result-panel">
+          <div class="card empty-state">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="56" class="es-bg"/>
+              <path d="M78 70a26 26 0 1 1-26-34 20 20 0 0 0 26 34z" class="es-moon"/>
+              <circle cx="84" cy="34" r="3" class="es-star"/><circle cx="30" cy="84" r="2" class="es-star"/>
+              <circle cx="92" cy="56" r="2" class="es-star"/>
+            </svg>
+            <h3 data-i18n>Your result will appear here</h3>
+            <p class="muted" data-i18n>Fill in the form (or pick a sample) and press <b>Analyse my sleep</b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DOCTOR SCREENING ================= -->
+    <section class="page" id="page-screening" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Should you see a doctor?</h1>
+          <p class="muted" data-i18n>A 2-minute screening with the questionnaires doctors use: <b>STOP-BANG</b> for sleep apnea,
+            the official criteria for <b>insomnia</b>, and warning signs. It does not diagnose anything, but it tells you
+            when a doctor's visit is worth it.</p>
+        </div>
+        <button class="btn ghost" id="screenReset" data-i18n>Clear answers</button>
+      </div>
+      <div class="grid-check">
+        <form class="card form" id="screenForm" novalidate></form>
+        <div class="result-panel" id="screenResult"></div>
+      </div>
+    </section>
+
+    <!-- ================= BEDTIME PLANNER ================= -->
+    <section class="page" id="page-planner" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Bedtime planner</h1>
+          <p class="muted" data-i18n>Sleep comes in cycles of about 90 minutes. Waking up at the end of a cycle feels much easier
+            than waking up in the middle of one. Pick your wake-up time and get the best bedtimes plus an evening routine.</p>
+        </div>
+      </div>
+      <div class="grid-plan">
+        <form class="card form" id="planForm" novalidate></form>
+        <div class="result-panel" id="planResult"></div>
+      </div>
+    </section>
+
+    <!-- ================= WHAT-IF ================= -->
+    <section class="page" id="page-whatif" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>What-if simulator</h1>
+          <p class="muted" data-i18n>Change your habits with the sliders and watch the model's prediction update live.
+            Your last check is used as the starting point.</p>
+        </div>
+        <button class="btn ghost" id="whatifReset" data-i18n>Reset to my values</button>
+      </div>
+      <div class="grid-2">
+        <div class="card" id="whatifControls"></div>
+        <div class="card" id="whatifResult"></div>
+      </div>
+    </section>
+
+    <!-- ================= DIARY ================= -->
+    <section class="page" id="page-diary" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Sleep diary</h1>
+          <p class="muted" data-i18n>Log your sleep each day and track whether your sleep health is improving.</p>
+        </div>
+      </div>
+      <div class="grid-diary">
+        <form class="card form" id="diaryForm" novalidate>
+          <h3 data-i18n>Add today's entry</h3>
+          <p class="small muted" id="diaryProfileNote"></p>
+          <label><span data-i18n>Date</span> <input type="date" name="entry_date" required></label>
+          <label class="slider"><span data-i18n>Sleep duration</span> <output data-for="sleep_duration" data-unit=" hrs"></output>
+            <input name="sleep_duration" type="range" min="3" max="12" step="0.1" value="7">
+          </label>
+          <div class="field-meta" data-meta-for="sleep_duration"></div>
+          <label class="slider"><span data-i18n>Sleep quality</span> <output data-for="sleep_quality" data-unit=" / 10"></output>
+            <input name="sleep_quality" type="range" min="1" max="10" step="1" value="7">
+          </label>
+          <div class="field-meta" data-meta-for="sleep_quality"></div>
+          <label class="slider"><span data-i18n>Stress level</span> <output data-for="stress" data-unit=" / 10"></output>
+            <input name="stress" type="range" min="1" max="10" step="1" value="5">
+          </label>
+          <div class="field-meta" data-meta-for="stress"></div>
+          <label class="slider"><span data-i18n>Physical activity</span> <output data-for="activity" data-unit=" min"></output>
+            <input name="activity" type="range" min="0" max="150" step="5" value="45">
+          </label>
+          <label class="slider"><span data-i18n>Steps</span> <output data-for="daily_steps" data-unit=""></output>
+            <input name="daily_steps" type="range" min="0" max="20000" step="250" value="6000">
+          </label>
+          <label><span data-i18n>Note (optional)</span> <input name="note" type="text" maxlength="200"
+            placeholder="e.g. exam tomorrow, had coffee late" data-i18n-attr="placeholder"></label>
+          <p class="form-error" id="diaryError" role="alert"></p>
+          <button class="btn primary" type="submit" data-i18n>Save entry</button>
+        </form>
+        <div class="stack">
+          <div class="stats" id="diaryStats"></div>
+          <div class="card">
+            <h3 data-i18n>Trend</h3>
+            <div class="chart-box tall"><canvas id="diaryChart"></canvas></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n>Entries</h3>
+            <div class="table-wrap" id="diaryTable"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= INSIGHTS ================= -->
+    <section class="page" id="page-insights" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Data insights</h1>
+          <p class="muted" data-i18n>Exploratory analysis of the <b>Sleep Health and Lifestyle</b> dataset (Kaggle) the model was trained on.</p>
+        </div>
+      </div>
+      <div class="stats" id="insightStats"></div>
+      <div class="grid-charts">
+        <div class="card"><h3 data-i18n>Sleep disorder distribution</h3><div class="chart-box"><canvas id="chClass"></canvas></div></div>
+        <div class="card"><h3 data-i18n>Stress level vs disorder</h3><div class="chart-box"><canvas id="chStress"></canvas></div></div>
+        <div class="card"><h3 data-i18n>Sleep hours vs disorder</h3><div class="chart-box"><canvas id="chSleep"></canvas></div></div>
+        <div class="card"><h3 data-i18n>BMI category vs disorder</h3><div class="chart-box"><canvas id="chBmi"></canvas></div></div>
+        <div class="card span-2"><h3 data-i18n>Occupation vs disorder</h3><div class="chart-box tall"><canvas id="chOcc"></canvas></div></div>
+        <div class="card span-2"><h3 data-i18n>Average values by disorder</h3><div class="table-wrap" id="avgTable"></div></div>
+        <div class="card span-2"><h3 data-i18n>Correlation between features</h3>
+          <p class="small muted" data-i18n>+1 = always rise together, -1 = one rises when the other falls, 0 = unrelated.</p>
+          <div class="table-wrap" id="corrTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MODEL ================= -->
+    <section class="page" id="page-model" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Model performance</h1>
+          <p class="muted" data-i18n>Seven algorithms were trained and compared. The one with the best cross-validation score that also
+            passes all behaviour checks is used for predictions.</p>
+        </div>
+      </div>
+      <div class="stats" id="modelStats"></div>
+      <div class="grid-charts">
+        <div class="card span-2"><h3 data-i18n>Algorithm comparison</h3><div class="chart-box tall"><canvas id="chCompare"></canvas></div>
+          <div class="table-wrap" id="compareTable"></div>
+        </div>
+        <div class="card"><h3 data-i18n>Confusion matrix (test set)</h3><div id="confMatrix"></div></div>
+        <div class="card"><h3 data-i18n>Per-class report (test set)</h3><div class="table-wrap" id="classReport"></div></div>
+        <div class="card"><h3 data-i18n>Feature importance</h3>
+          <p class="small muted" data-i18n>How much the F1 score drops when a feature is randomly shuffled (permutation importance).</p>
+          <div class="chart-box tall"><canvas id="chImportance"></canvas></div>
+        </div>
+        <div class="card"><h3 data-i18n>Training pipeline</h3><div id="pipelineInfo"></div></div>
+        <div class="card span-2"><h3 data-i18n>Behaviour checks</h3>
+          <p class="small muted" data-i18n>Accuracy alone does not prove a model is sensible. Each algorithm is also tested on
+            typical profiles with an obvious answer; only models that pass all of them can be selected.</p>
+          <div class="table-wrap" id="sanityChecks"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BATCH ================= -->
+    <section class="page" id="page-batch" hidden>
+      <div class="page-head">
+        <div>
+          <h1 data-i18n>Batch prediction</h1>
+          <p class="muted" data-i18n>Upload a CSV with many people (same columns as the Kaggle dataset) and predict for all of them at once.
+            If the file has a <code>Sleep Disorder</code> column, the model's accuracy on it is shown too.</p>
+        </div>
+        <button class="btn ghost" id="sampleCsvBtn" data-i18n>Download sample CSV</button>
+      </div>
+      <label class="dropzone card" id="dropzone">
+        <input type="file" id="batchFile" accept=".csv,text/csv" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b data-i18n>Drop a CSV file here or click to choose</b>
+        <span class="small muted" data-i18n>Max 2 MB / 5000 rows</span>
+      </label>
+      <p class="form-error" id="batchError" role="alert"></p>
+      <div id="batchResult"></div>
+    </section>
+  </main>
+
+  <footer class="footer muted small">
+    <span data-i18n>SleepSense &middot; ML-based sleep disorder prediction &middot; For education only, not a medical diagnosis.</span>
+    &middot; <a href="/docs" target="_blank" data-i18n>API docs</a>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
