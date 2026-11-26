@@ -416,3 +416,127 @@ td.num, th.num { text-align: right; }
 .fade-in { animation: fade .35s ease; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ============ GenAI Doctor Consultation ============ */
+.ai-card {
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, var(--border));
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--primary) 6%, var(--surface)));
+  position: relative;
+  overflow: hidden;
+}
+.ai-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.ai-badge .sparkle {
+  color: #f59e0b;
+}
+.source-tag {
+  font-size: 0.75rem;
+}
+.ai-input-group {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.8rem 0 0.5rem;
+  flex-wrap: wrap;
+}
+.ai-query-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 0.65rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+.ai-query-input:focus {
+  outline: 2px solid var(--primary);
+  border-color: var(--primary);
+}
+.ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+}
+.ai-key-toggle {
+  margin-top: 0.4rem;
+  cursor: pointer;
+}
+.ai-key-toggle summary {
+  cursor: pointer;
+  user-select: none;
+}
+.small-input {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.35rem 0.6rem;
+  margin-top: 0.3rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.ai-output {
+  margin-top: 1.2rem;
+  padding: 1.2rem 1.4rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  font-size: 0.94rem;
+  line-height: 1.65;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.ai-sec-title {
+  margin: 1.2rem 0 0.5rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  padding-bottom: 0.35rem;
+}
+.ai-sec-title:first-child {
+  margin-top: 0;
+}
+.ai-para {
+  margin: 0.4rem 0 0.8rem;
+  color: var(--text);
+  line-height: 1.6;
+}
+.ai-list {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.45rem;
+}
+.ai-list li {
+  line-height: 1.55;
+  color: var(--text);
+}
+.ai-output strong {
+  color: color-mix(in srgb, var(--primary) 45%, var(--text));
+  font-weight: 600;
+}

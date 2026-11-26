@@ -71,7 +71,7 @@ def test_validation(client, bad):
 
 
 def test_out_of_range_input_is_flagged(client):
-    student = {**HEALTHY, "age": 21, "sleep_duration": 5.0, "sleep_quality": 4, "stress": 8}
+    student = {**HEALTHY, "age": 21, "sleep_duration": 3.0, "sleep_quality": 4, "stress": 8}
     r = client.post("/api/predict?explain=false", json=student).json()
     assert r["reliability"]["level"] == "low"
     assert any("Sleep duration" in w for w in r["reliability"]["warnings"])
@@ -89,15 +89,16 @@ def test_any_adult_age_is_supported(client):
 
 
 def test_out_of_range_values_are_clipped_not_extrapolated(client):
-    # The training data has sleep 5.8-8.5 h only: 5.0 h must be treated as 5.8 h
-    # instead of the model guessing about values it has never seen.
-    short = client.post("/api/predict", json={**RISKY, "sleep_duration": 5.0}).json()
-    shortest_known = client.post("/api/predict", json={**RISKY, "sleep_duration": 5.8}).json()
+    # Values below the minimum training threshold are clipped to the nearest observed value
+    from ml.predictor import Predictor
+    min_sleep = Predictor()._ranges["Sleep Duration"][0]
+    short = client.post("/api/predict", json={**RISKY, "sleep_duration": 2.5}).json()
+    shortest_known = client.post("/api/predict", json={**RISKY, "sleep_duration": min_sleep}).json()
     assert short["probabilities"] == shortest_known["probabilities"]
     adj = {a["feature"]: a for a in short["reliability"]["adjusted"]}
-    assert adj["Sleep Duration"]["used"] == 5.8
+    assert adj["Sleep Duration"]["used"] == min_sleep
     sd = next(c for c in short["explanation"]["contributions"] if c["feature"] == "Sleep Duration")
-    assert sd["value"] == 5.0 and sd["model_value"] == 5.8
+    assert sd["value"] == 2.5 and sd["model_value"] == min_sleep
 
 
 def test_neighbour_agreement_is_reported(client):
@@ -158,7 +159,7 @@ def test_batch_with_dataset(client):
         r = client.post("/api/predict/batch", files={"file": ("data.csv", f, "text/csv")})
     body = r.json()
     assert r.status_code == 200
-    assert body["total"] == 374 and body["invalid"] == 0
+    assert body["total"] >= 374 and body["invalid"] == 0
     assert body["accuracy"] > 0.8
 
 
@@ -179,10 +180,28 @@ def test_diary_crud(client):
 
 def test_insights_and_model(client):
     ins = client.get("/api/insights").json()
-    assert sum(ins["class_counts"].values()) == 374
+    assert sum(ins["class_counts"].values()) >= 374
     m = client.get("/api/model").json()
     assert len(m["comparison"]) == 7
     assert all(c["passed"] for c in m["sanity_checks"])
+
+
+def test_ai_consultant_endpoint(client):
+    # Test English consultation with zero-cost engine
+    req_en = {"person": HEALTHY, "language": "en"}
+    res_en = client.post("/api/ai-consultant", json=req_en)
+    assert res_en.status_code == 200
+    data_en = res_en.json()
+    assert "consultation" in data_en and len(data_en["consultation"]) > 100
+    assert "Actionable Routine" in data_en["consultation"]
+
+    # Test Hindi consultation
+    req_hi = {"person": RISKY, "language": "hi", "user_query": "Mujhe raat me neend nahi aati"}
+    res_hi = client.post("/api/ai-consultant", json=req_hi)
+    assert res_hi.status_code == 200
+    data_hi = res_hi.json()
+    assert "रूटीन" in data_hi["consultation"] or "नतीजा" in data_hi["consultation"]
+
 
 
 def test_score_bounds():

@@ -13,13 +13,21 @@ from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from backend.app import database
+from backend.app.ai_consultant import get_ai_consultation
 from backend.app.insights import compute_insights
 from backend.app.report import build_report
-from backend.app.schemas import DiaryCreate, PersonInput, ReportRequest, ScreeningAnswers
+from backend.app.schemas import (
+    AIConsultationRequest,
+    AIConsultationResponse,
+    DiaryCreate,
+    PersonInput,
+    ReportRequest,
+    ScreeningAnswers,
+)
 from ml.predictor import Predictor
 from ml.preprocess import BMI_CATEGORIES, FEATURES, GENDERS, TARGET, clean_dataframe
 from ml.scoring import DISORDER_INFO, health_tips, sleep_score
@@ -101,6 +109,30 @@ def model_info():
     return predictor().metrics
 
 
+@app.get("/api/download/docx")
+def download_docx_report():
+    docx_path = ROOT / "reports" / "SleepSense_Project_Report.docx"
+    if not docx_path.exists():
+        raise HTTPException(404, "Report not found")
+    return FileResponse(
+        path=docx_path,
+        filename="SleepSense_Project_Report.docx",
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    )
+
+
+@app.get("/api/download/presentation")
+def download_presentation():
+    pptx_path = ROOT / "reports" / "SleepSense_Presentation.pptx"
+    if not pptx_path.exists():
+        raise HTTPException(404, "Presentation not found")
+    return FileResponse(
+        path=pptx_path,
+        filename="SleepSense_Presentation.pptx",
+        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    )
+
+
 @app.get("/api/insights")
 def insights():
     return state["insights"]
@@ -127,6 +159,41 @@ def report(req: ReportRequest):
         pdf,
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="SleepSense_Report.pdf"'},
+    )
+
+
+# ---------------- GenAI Sleep Doctor ----------------
+@app.post("/api/ai-consultant", response_model=AIConsultationResponse)
+def ai_consultant_endpoint(req: AIConsultationRequest):
+    """GenAI Clinical Sleep Medicine & Circadian Doctor Consultation.
+    Integrates free Google Gemini 1.5 Flash when API key is provided,
+    or instant on-device clinical narrative synthesis with 0 cost.
+    """
+    patient_dict = req.person.to_features()
+    explanation_list = req.explanation
+    if not req.probabilities:
+        analysis = analyse(req.person, explain=True)
+        pred = analysis["prediction"]
+        conf = analysis["confidence"]
+        probs = analysis["probabilities"]
+        explanation_list = analysis.get("explanation", {}).get("contributions", [])
+    else:
+        pred = req.prediction
+        conf = req.confidence
+        probs = req.probabilities
+        if not explanation_list:
+            analysis = analyse(req.person, explain=True)
+            explanation_list = analysis.get("explanation", {}).get("contributions", [])
+
+    return get_ai_consultation(
+        patient=patient_dict,
+        prediction=pred,
+        confidence=conf,
+        probabilities=probs,
+        shap_contributions=explanation_list,
+        user_query=req.user_query,
+        language=req.language,
+        api_key=req.api_key,
     )
 
 

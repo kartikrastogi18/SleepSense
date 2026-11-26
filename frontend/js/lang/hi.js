@@ -25,6 +25,16 @@ export default {
   "Creating PDF...": "PDF बन रहा है...",
   "Report downloaded": "रिपोर्ट डाउनलोड हो गई",
   "The PDF report is in English.": "PDF रिपोर्ट अंग्रेज़ी में है।",
+  "GenAI Sleep Consultant": "GenAI नींद विशेषज्ञ",
+  "100% Free Built-in / Gemini 1.5 Flash": "100% मुफ़्त इन-बिल्ट / Gemini 1.5 Flash",
+  "Dr. SleepSense Clinical AI Consultation": "डॉ. SleepSense क्लिनिकल AI परामर्श",
+  "Synthesizes your biometrics, ML predictions, and circadian biology into an actionable medical report.": "आपके बायोमेट्रिक्स, ML अनुमान और सर्कैडियन विज्ञान को एक व्यावहारिक मेडिकल रिपोर्ट में जोड़ता है।",
+  "Ask a specific question (e.g., Why do I wake up at 3 AM?)...": "कोई खास सवाल पूछें (जैसे: रात को 3 बजे नींद क्यों खुलती है?)...",
+  "Generate AI Consultation": "AI परामर्श प्राप्त करें",
+  "Gemini API Key (Optional)": "Gemini API Key (वैकल्पिक)",
+  "Leave blank for 100% Free on-device clinical AI, or paste your free Google Gemini API key:": "मुफ़्त ऑन-डिवाइस AI के लिए खाली छोड़ें, या अपनी मुफ़्त Google Gemini API key डालें:",
+  "Consulting AI Specialist...": "AI विशेषज्ञ से परामर्श ले रहे हैं...",
+
 
   // ---------- classes, features, units ----------
   "No disorder": "कोई विकार नहीं",

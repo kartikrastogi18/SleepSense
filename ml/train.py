@@ -276,8 +276,11 @@ def main() -> None:
     final_model = clone(final_template).fit(X, y)
     joblib.dump(final_model, ARTIFACTS_DIR / "model.joblib")
 
-    # Background sample (unique rows) used by the SHAP explainer
-    X.drop_duplicates().to_csv(ARTIFACTS_DIR / "background.csv", index=False)
+    # Background sample used by the SHAP explainer and distance reference
+    bg_sample = X.drop_duplicates()
+    if len(bg_sample) > 200:
+        bg_sample = bg_sample.sample(200, random_state=RANDOM_STATE)
+    bg_sample.to_csv(ARTIFACTS_DIR / "background.csv", index=False)
 
     # ---- 7. Behaviour (sanity) checks on typical profiles ----
     sanity = sanity_results(final_model)

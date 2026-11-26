@@ -44,4 +44,5 @@ export const api = {
   diaryList: () => request("/diary"),
   diaryAdd: (entry) => request("/diary", json("POST", entry)),
   diaryDelete: (id) => request(`/diary/${id}`, { method: "DELETE" }),
+  consultAI: (payload) => request("/ai-consultant", json("POST", payload)),
 };

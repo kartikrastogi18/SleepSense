@@ -184,6 +184,32 @@ function renderResult(r, person) {
       </ul>
     </div>
 
+    <!-- GenAI Sleep Doctor Consultation -->
+    <div class="card ai-card fade-in" id="aiDoctorCard">
+      <div class="ai-header">
+        <div class="ai-badge">
+          <span class="sparkle">&#10024;</span>
+          <span>${esc(t("GenAI Sleep Consultant"))}</span>
+        </div>
+        <span class="small muted source-tag" id="aiSourceTag">${esc(t("100% Free Built-in / Gemini 1.5 Flash"))}</span>
+      </div>
+      <h3>${esc(t("Dr. SleepSense Clinical AI Consultation"))}</h3>
+      <p class="small muted">${esc(t("Synthesizes your biometrics, ML predictions, and circadian biology into an actionable medical report."))}</p>
+      
+      <div class="ai-input-group">
+        <input type="text" id="aiUserQuery" placeholder="${esc(t("Ask a specific question (e.g., Why do I wake up at 3 AM?)..."))}" class="ai-query-input">
+        <button class="btn primary ai-btn" id="askAiBtn" type="button">
+          <span class="sparkle">&#10024;</span> <span>${esc(t("Generate AI Consultation"))}</span>
+        </button>
+      </div>
+      <details class="small muted ai-key-toggle">
+        <summary>${esc(t("Gemini API Key (Optional)"))}</summary>
+        <p class="tiny muted">${esc(t("Leave blank for 100% Free on-device clinical AI, or paste your free Google Gemini API key:"))}</p>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="small-input">
+      </details>
+      <div id="aiOutputBox" class="ai-output" hidden></div>
+    </div>
+
     <div class="next-steps fade-in">
       <a class="card next-card" href="#screening">
         <span class="next-icon" aria-hidden="true">&#129658;</span>
@@ -258,6 +284,90 @@ function renderResult(r, person) {
     } catch (err) { toast(err.message); }
     setBusy(btn, false);
   });
+
+  // Wire up GenAI Sleep Doctor
+  const askBtn = $("#askAiBtn");
+  if (askBtn) {
+    askBtn.addEventListener("click", async () => {
+      const qInput = $("#aiUserQuery");
+      const keyInput = $("#geminiApiKeyInput");
+      const outBox = $("#aiOutputBox");
+      const sourceTag = $("#aiSourceTag");
+      
+      const query = qInput ? qInput.value.trim() : "";
+      const apiKey = keyInput ? keyInput.value.trim() : "";
+      if (apiKey) store.set("geminiApiKey", apiKey);
+
+      setBusy(askBtn, true, t("Consulting AI Specialist..."));
+      try {
+        const aiRes = await api.consultAI({
+          person,
+          prediction: r.prediction,
+          confidence: r.confidence,
+          probabilities: r.probabilities,
+          explanation: exp ? exp.contributions : null,
+          user_query: query || null,
+          language: getLang(),
+          api_key: apiKey || store.get("geminiApiKey") || null,
+        });
+
+        if (sourceTag) sourceTag.textContent = aiRes.source;
+        if (outBox) {
+          outBox.innerHTML = renderMarkdownText(aiRes.consultation);
+          outBox.hidden = false;
+          outBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        setBusy(askBtn, false);
+      }
+    });
+  }
+}
+
+function renderMarkdownText(text) {
+  if (!text) return "";
+  const lines = text.split(/\r?\n/);
+  let html = "";
+  let inList = false;
+
+  for (let rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      continue;
+    }
+
+    if (line.startsWith("### ")) {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<h4 class="ai-sec-title">${formatInline(line.replace(/^###\s*/, ""))}</h4>`;
+    } else if (line.startsWith("## ")) {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<h3 class="ai-sec-title">${formatInline(line.replace(/^##\s*/, ""))}</h3>`;
+    } else if (line.startsWith("- ") || line.startsWith("* ")) {
+      if (!inList) {
+        html += `<ul class="ai-list">`;
+        inList = true;
+      }
+      html += `<li>${formatInline(line.replace(/^[-*]\s*/, ""))}</li>`;
+    } else {
+      if (inList) { html += "</ul>"; inList = false; }
+      html += `<p class="ai-para">${formatInline(line)}</p>`;
+    }
+  }
+
+  if (inList) html += "</ul>";
+  return html;
+}
+
+function formatInline(str) {
+  return esc(str)
+    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/g, "<em>$1</em>");
 }
 
 export const getLastPerson = () => lastPerson || store.get("profile");

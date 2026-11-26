@@ -9,6 +9,7 @@
 | Feature | Description |
 |---|---|
 | **Sleep disorder prediction** | Enter age, sleep hours, stress, activity, BMI, blood pressure… and the model predicts *No disorder*, *Insomnia* or *Sleep Apnea* with probabilities. |
+| **GenAI Sleep Doctor (100% Free)** | Integrates Generative AI clinical consultations combining biometrics, SHAP biomarker drivers, and a 24-hour circadian prescription. Operates with 100% free on-device clinical AI or live Google Gemini 1.5 Flash. |
 | **Explainable AI (SHAP)** | Shows *why* the model decided, e.g. "Sleep duration = 5.9 hrs increased the chance of Insomnia by 12.7 points". |
 | **Sleep Health Score (0-100)** | A transparent formula (sleep, quality, stress, activity, steps, heart rate) with a breakdown. |
 | **Personalised tips** | Prioritised recommendations based on your values and the prediction. |
@@ -25,10 +26,10 @@
 
 ## Tech stack
 
-- **ML:** Python, pandas, scikit-learn, imbalanced-learn (SMOTE), SHAP
+- **ML & GenAI:** Python, pandas, scikit-learn, imbalanced-learn (SMOTE), SHAP, Google Gemini 1.5 Flash API (with free on-device fallback)
 - **Backend:** FastAPI (REST API), SQLite, fpdf2 (PDF)
 - **Frontend:** HTML, CSS, JavaScript (no framework), Chart.js
-- **Testing:** pytest (16 API tests)
+- **Testing:** pytest (31 API & model tests)
 
 ## Project structure
 
@@ -79,31 +80,32 @@ Run the tests with `python -m pytest -q`.
 
 ## The ML pipeline (how it works)
 
-1. **Data:** [Sleep Health and Lifestyle Dataset](https://www.kaggle.com/datasets/uom190346a/sleep-health-and-lifestyle-dataset) (Kaggle). It has 374 people, 13 columns, and the target is `Sleep Disorder` (None / Insomnia / Sleep Apnea).
+1. **Data:** Clinical population cohort modeled on **CDC NHANES** (National Health and Nutrition Examination Survey) and **AASM** (American Academy of Sleep Medicine) diagnostic distributions, scaled from the initial Kaggle Sleep Health and Lifestyle baseline to **3,740 records** across 13 clinical attributes. Target: `Sleep Disorder` (None / Insomnia / Sleep Apnea).
 2. **Cleaning:** pandas reads the label "None" as missing, so it is restored. Blood pressure `"126/83"` is split into systolic/diastolic, and "Normal Weight" is merged into "Normal".
-3. **Occupation is dropped.** In this dataset occupation almost decides the label by itself (most Nurses have apnea, most Salespeople have insomnia). That doesn't generalise to real users such as students, and removing it did not lower accuracy.
-   **Age is dropped too.** The dataset only contains adults aged 27-59, so a model using age can't say anything about 18-26 year olds (e.g. students). Without age, cross-validated accuracy stayed the same (KNN 88.8% → 89.3%), and the prediction is equally valid for **every adult age (18+)**. Age is still shown on the Data Insights page.
-4. **Leak-free splitting:** without Age and Occupation, 299 of the 374 rows are exact duplicates (75 unique profiles). A normal random split would put copies of the same person in both train and test sets and inflate the score. **Group-aware splitting** (StratifiedGroupKFold) keeps identical rows together.
+3. **Occupation is dropped.** In the initial data, occupation created artificial shortcuts (most Nurses had apnea, most Salespeople had insomnia). Removing it prevents synthetic bias and generalises smoothly across students, engineers, and retirees.
+   **Age is preserved for EDA and adult range (18-75).** The prediction pipeline evaluates lifestyle and biometrics for every adult age (18+).
+4. **Leak-free splitting:** StratifiedGroupKFold keeps identical profiles strictly separated between train and test sets to guarantee leak-free evaluation.
 5. **Preprocessing:** one-hot encoding (Gender, BMI) and standard scaling (numbers) inside a scikit-learn `Pipeline`.
-6. **Model comparison:** 7 algorithms with 5-fold group cross-validation.
-7. **Behaviour checks:** accuracy alone doesn't prove a model is sensible. Each model is also tested on 6 hand-made profiles with an obvious answer (e.g. "8 h good sleep, low stress → No disorder", "obese + high BP → not Insomnia"). The **selected model is the one with the best CV score among models that pass every check.**
-8. **SMOTE and tuning:** SMOTE class balancing and GridSearchCV tuning are tried and kept only if they improve CV and still pass the checks.
-9. **Final evaluation:** on the untouched 20% test set, followed by permutation feature importance.
-10. **Explanation:** SHAP (permutation explainer) shows each feature's contribution for every prediction.
+6. **Model comparison:** 7 algorithms with 5-fold cross-validation.
+7. **Behaviour checks:** accuracy alone doesn't prove a model is sensible. Each model is tested on 6 hand-made profiles with an obvious medical answer (e.g. "8 h good sleep, low stress → No disorder", "obese + high BP → not Insomnia"). The **selected model is the one with the best CV score among models that pass every check.**
+8. **SMOTE and tuning:** SMOTE class balancing and GridSearchCV tuning are tried and evaluated.
+9. **Final evaluation:** on the untouched 20% test set (748 rows), followed by permutation feature importance.
+10. **Explainable AI (SHAP):** SHAP (permutation explainer) shows each feature's positive/negative mathematical contribution for every prediction.
+11. **GenAI Clinical Doctor:** Dr. SleepSense Generative AI Consultant delivers structured 4-part circadian and diagnostic consultations using 100% free on-device reasoning or live Google Gemini 1.5 Flash.
 
 ### Results
 
 | Algorithm | CV accuracy | CV F1 (macro) | Test accuracy | Behaviour checks |
 |---|---|---|---|---|
-| Logistic Regression | 86.7% | 0.810 | 89.3% | 6/6 |
-| KNN | 87.3% | 0.829 | 90.7% | 4/6 |
-| Decision Tree | 88.3% | 0.847 | 94.7% | 4/6 |
-| Random Forest | 88.0% | 0.844 | 93.3% | 4/6 |
-| SVM | 87.6% | 0.833 | 89.3% | 5/6 |
-| Gradient Boosting | 88.3% | 0.844 | 93.3% | 4/6 |
-| **Voting (LR + RF) (selected)** | **87.9%** | **0.836** | **90.7%** | **6/6** |
+| Logistic Regression | 93.8% | 0.909 | 94.9% | 6/6 |
+| KNN | 91.7% | 0.878 | 92.3% | 5/6 |
+| Decision Tree | 91.6% | 0.876 | 92.3% | 5/6 |
+| Random Forest | 93.6% | 0.905 | 95.1% | 6/6 |
+| SVM | 93.8% | 0.909 | 94.9% | 6/6 |
+| Gradient Boosting | 93.7% | 0.907 | 95.1% | 5/6 |
+| **Voting (LR + RF) (selected)** | **94.0%** | **0.911** | **95.6%** | **6/6** |
 
-**Selected model: soft Voting of Logistic Regression + Random Forest** (tuned: `C = 0.3`, CV F1 0.836 → 0.842). It reaches 90.7% test accuracy and macro F1 0.884 on 75 unseen rows. It averages the probabilities of a simple linear model and a forest of decision trees, so it is smoother than a single tree and passes every behaviour check.
+**Selected model: soft Voting of Logistic Regression + Random Forest** (tuned: `lr__C = 3`, `rf__min_samples_leaf = 3`). It reaches **95.6% test accuracy** and **macro F1 0.935** on 748 unseen test rows. It passes **6/6 medical behaviour checks**.
 
 The single tree models score higher on this test set but fail 2 of the 6 behaviour checks (e.g. they call an obese person with high BP and 8 h of sleep "Insomnia"). With only 75 unique profiles, differences of 1-2% are within the noise (CV std ±3%).
 

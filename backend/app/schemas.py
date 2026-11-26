@@ -79,3 +79,22 @@ class DiaryCreate(BaseModel):
     entry_date: date
     note: str = Field(default="", max_length=500)
     person: PersonInput
+
+
+class AIConsultationRequest(BaseModel):
+    person: PersonInput
+    prediction: str = "None"
+    confidence: float = 0.8
+    probabilities: dict[str, float] = Field(default_factory=dict)
+    explanation: list[dict] | None = None
+    user_query: str | None = None
+    language: Literal["en", "hi"] = "en"
+    api_key: str | None = None
+
+
+class AIConsultationResponse(BaseModel):
+    consultation: str
+    source: str
+    is_live_gemini: bool
+    language: str
+
